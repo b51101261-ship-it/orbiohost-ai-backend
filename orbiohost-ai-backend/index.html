@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Orbiohost AI Chat</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: transparent;
+  min-height: 100vh;
+}
+
+/* Floating Button */
+.floating-chat-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(108,92,231,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: all 0.3s ease;
+}
+
+.floating-chat-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(108,92,231,0.6);
+}
+
+.floating-chat-btn svg {
+  width: 30px;
+  height: 30px;
+  fill: white;
+}
+
+/* Chat Container */
+.chat-container {
+  width: 380px;
+  height: 600px;
+  position: fixed;
+  bottom: 90px;
+  right: 20px;
+  background: #0d0926;
+  border-radius: 20px;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 0 40px rgba(0,0,0,0.7);
+  overflow: hidden;
+  z-index: 1000;
+  animation: slideUp 0.3s ease;
+}
+
+.chat-container.active {
+  display: flex;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 15px;
+  background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+  position: relative;
+}
+
+.header img {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+}
+
+.close-chat {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.close-chat:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* Messages */
+.messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #0d0926;
+}
+
+.msg {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: 15px;
+  max-width: 80%;
+  font-size: 14px;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.user {
+  background: #6c5ce7;
+  color: white;
+  margin-left: auto;
+}
+
+.ai {
+  background: #1c183a;
+  color: #e0e0ff;
+}
+
+/* Input Box */
+.input-box {
+  display: flex;
+  padding: 12px;
+  background: #0b061f;
+  gap: 10px;
+}
+
+.input-box input {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 25px;
+  border: none;
+  outline: none;
+  background: #1a1635;
+  color: white;
+  font-size: 14px;
+}
+
+.input-box input::placeholder {
+  color: #888;
+}
+
+.send-btn {
+  background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+  border: none;
+  color: white;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+
+.send-btn:hover {
+  transform: scale(1.05);
+}
+
+/* Typing Animation */
+.dot {
+  height: 6px;
+  width: 6px;
+  margin: 0 2px;
+  background: #aaa;
+  border-radius: 50%;
+  display: inline-block;
+  animation: blink 1.4s infinite;
+}
+
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes blink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* Scrollbar */
+.messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: #1c183a;
+  border-radius: 10px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: #6c5ce7;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body style="background: transparent;">
+
+<!-- Floating Button -->
+<div class="floating-chat-btn" id="floatingChatBtn">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2z"/>
+  </svg>
+</div>
+
+<!-- Chat Container -->
+<div class="chat-container" id="chatContainer">
+  <div class="header">
+    <img src="Orbiohost Logo.png" alt="Orbiohost" id="logoImage">
+    <button class="close-chat" id="closeChatBtn">✕</button>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="input-box">
+    <input id="input" placeholder="Ask anything..." onkeypress="handleKey(event)">
+    <button class="send-btn" onclick="send()">➤</button>
+  </div>
+</div>
+
+<script>
+const floatingBtn = document.getElementById('floatingChatBtn');
+const chatContainer = document.getElementById('chatContainer');
+const closeBtn = document.getElementById('closeChatBtn');
+const API_URL = "http://127.0.0.1:5000/chat";
+
+floatingBtn.addEventListener('click', () => {
+  chatContainer.classList.add('active');
+  if (!hasWelcomed) {
+    showWelcomeMessage();
+  }
+});
+
+closeBtn.addEventListener('click', () => {
+  chatContainer.classList.remove('active');
+});
+
+document.addEventListener('click', (e) => {
+  if (!chatContainer.contains(e.target) && !floatingBtn.contains(e.target)) {
+    chatContainer.classList.remove('active');
+  }
+});
+
+let hasWelcomed = false;
+
+function addMessage(text, type) {
+  let msg = document.createElement("div");
+  msg.className = "msg " + type;
+  msg.innerText = text;
+  document.getElementById("messages").appendChild(msg);
+  document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
+}
+
+function typeEffect(text) {
+  let msg = document.createElement("div");
+  msg.className = "msg ai";
+  document.getElementById("messages").appendChild(msg);
+  
+  let i = 0;
+  function typing() {
+    if (i < text.length) {
+      msg.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typing, 12);
+    }
+  }
+  typing();
+}
+
+function showWelcomeMessage() {
+  hasWelcomed = true;
+  // Welcome message in ENGLISH only
+  typeEffect("Hi! I'm Orbiohost AI — do you want to build a website?");
+}
+
+async function send() {
+  let input = document.getElementById("input");
+  let text = input.value.trim();
+  
+  if (!text) return;
+  
+  addMessage(text, "user");
+  input.value = "";
+  
+  let typing = document.createElement("div");
+  typing.className = "msg ai";
+  typing.innerHTML = "<span class='dot'></span><span class='dot'></span><span class='dot'></span>";
+  document.getElementById("messages").appendChild(typing);
+  
+  try {
+    let res = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: text})
+    });
+    
+    let data = await res.json();
+    typing.remove();
+    typeEffect(data.reply);
+    
+  } catch {
+    typing.remove();
+    addMessage("⚠️ Server error! Please try again.", "ai");
+  }
+}
+
+function handleKey(e) {
+  if (e.key === "Enter") send();
+}
+
+// Logo fallback
+document.getElementById('logoImage').onerror = function() {
+  this.src = "https://via.placeholder.com/80x80?text=Orbiohost";
+};
+</script>
+
+</body>
+</html>
